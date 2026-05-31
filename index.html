@@ -91,8 +91,8 @@ input:focus { outline: 2px solid #818cf8; border-color: transparent; }
 <body>
 
 <div class="page-header">
-  <h1>⚗️ 錬金術推理ゲーム</h1>
-  <p>入力と出力を観察して、カードの効果を推理しよう</p>
+  <h1>⚗️ 錬金術推理士の遺産（仮）</h1>
+  <p>カードを複数選び、資源を入力。入力と出力の関係を観察して、カードの効果を推理しよう</p>
 </div>
 
 <div class="main">
@@ -113,15 +113,7 @@ input:focus { outline: 2px solid #818cf8; border-color: transparent; }
     <div class="resource-row" id="resources-display"></div>
   </div>
 
-  <!-- スロット -->
-  <div class="section">
-    <div class="section-title">カードスロット（A〜H）</div>
-    <p class="hint" style="margin-bottom:10px">各スロットにどのカードが入っているかは不明です</p>
-    <div class="card-list" id="card-slots"></div>
-    <div style="margin-top:14px;">
-      <button class="btn btn-answer" id="reveal-btn">答えを見る</button>
-    </div>
-  </div>
+
 
   <!-- カード候補リスト -->
   <div class="section">
@@ -160,6 +152,16 @@ input:focus { outline: 2px solid #818cf8; border-color: transparent; }
   <div class="section">
     <div class="section-title">推理メモ</div>
     <textarea class="memo-area" id="memo" placeholder="ここに推理を書き留めてください..."></textarea>
+  </div>
+
+    <!-- スロット -->
+  <div class="section">
+    <div class="section-title">カードスロット（A〜H）</div>
+    <p class="hint" style="margin-bottom:10px">各スロットにどのカードが入っているかは不明です</p>
+    <div class="card-list" id="card-slots"></div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-answer" id="reveal-btn">答えを見る</button>
+    </div>
   </div>
 
 </div><!-- /main -->
