@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>錬金術推理ゲーム</title>
+<title>錬金術士の遺産（仮）</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: #f3f4f6; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; color: #1a1a1a; }
@@ -44,13 +44,7 @@ body { background: #f3f4f6; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku
 .card-type-badge { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 4px; background: #dbeafe; color: #1e40af; margin-bottom: 4px; font-weight: 600; }
 .card-unknown { color: #d1d5db; font-size: 22px; letter-spacing: 0.1em; }
 
-/* カードリスト */
-.card-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
-.card-row:last-child { border-bottom: none; }
-.card-id   { color: #d1d5db; min-width: 20px; font-size: 11px; }
-.card-type { color: #9ca3af; min-width: 52px; font-size: 11px; }
-.card-cname{ font-weight: 700; min-width: 90px; color: #374151; }
-.card-desc { color: #6b7280; font-size: 12px; }
+
 
 /* 入力 */
 .order-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -82,6 +76,16 @@ input:focus { outline: 2px solid #818cf8; border-color: transparent; }
 .memo-area:focus { outline: 2px solid #818cf8; border-color: transparent; }
 
 .hint { font-size: 12px; color: #9ca3af; }
+
+/* カードリスト */
+.card-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+.card-row:last-child { border-bottom: none; }
+.card-id   { color: #d1d5db; min-width: 20px; font-size: 11px; }
+.card-type { color: #9ca3af; min-width: 52px; font-size: 11px; }
+.card-cname{ font-weight: 700; min-width: 90px; color: #374151; }
+.card-desc { color: #6b7280; font-size: 12px; }
+
+  
 </style>
 </head>
 <body>
