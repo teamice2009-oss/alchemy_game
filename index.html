@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>錬金術推理ゲーム</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #f3f4f6; font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; color: #1a1a1a; }
+
+.page-header { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%); color: #fff; text-align: center; padding: 2rem 1rem 1.5rem; }
+.page-header h1 { font-size: 1.8rem; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+.page-header p  { font-size: 0.85rem; color: #c4b5fd; }
+
+.main { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+
+.section { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.1rem 1.3rem; margin-bottom: 14px; }
+.section-title { font-size: 11px; color: #9ca3af; font-weight: 600; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* 難易度 */
+.diff-row { display: flex; gap: 10px; margin-bottom: 6px; }
+.btn-diff { padding: 7px 22px; border-radius: 7px; font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid transparent; transition: all 0.15s; }
+.btn-normal { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+.btn-normal.active { background: #0369a1; color: #fff; border-color: #0369a1; }
+.btn-hard   { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.btn-hard.active   { background: #991b1b; color: #fff; border-color: #991b1b; }
+.diff-note  { font-size: 12px; color: #9ca3af; margin-top: 5px; }
+
+/* 資源 */
+.resource-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.resource-badge { padding: 7px 14px; border-radius: 7px; font-size: 15px; font-weight: 600; }
+.res-red    { background: #FAECE7; color: #993C1D; }
+.res-blue   { background: #E6F1FB; color: #185FA5; }
+.res-yellow { background: #FAEEDA; color: #854F0B; }
+.res-gold   { background: #FEF3C7; color: #92400e; border: 1.5px solid #FCD34D; }
+
+/* スロット */
+.card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.card-slot { border: 1px solid #e5e7eb; border-radius: 7px; padding: 10px 12px; background: #fafafa; }
+.card-slot.revealed { background: #f0fdf4; border-color: #bbf7d0; }
+.card-label { font-size: 11px; color: #9ca3af; margin-bottom: 4px; }
+.card-name  { font-size: 13px; font-weight: 700; color: #1f2937; }
+.card-effect{ font-size: 11px; color: #6b7280; margin-top: 3px; line-height: 1.4; }
+.card-type-badge { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 4px; background: #dbeafe; color: #1e40af; margin-bottom: 4px; font-weight: 600; }
+.card-unknown { color: #d1d5db; font-size: 22px; letter-spacing: 0.1em; }
+
+/* カードリスト */
+.card-row { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+.card-row:last-child { border-bottom: none; }
+.card-id   { color: #d1d5db; min-width: 20px; font-size: 11px; }
+.card-type { color: #9ca3af; min-width: 52px; font-size: 11px; }
+.card-cname{ font-weight: 700; min-width: 90px; color: #374151; }
+.card-desc { color: #6b7280; font-size: 12px; }
+
+/* 入力 */
+.order-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.order-row label { font-size: 13px; color: #6b7280; min-width: 26px; }
+input[type=text]   { font-size: 13px; padding: 5px 9px; border: 1px solid #d1d5db; border-radius: 6px; height: 34px; width: 170px; }
+input[type=number] { font-size: 13px; padding: 5px 6px; border: 1px solid #d1d5db; border-radius: 6px; height: 34px; width: 60px; text-align: center; }
+input:focus { outline: 2px solid #818cf8; border-color: transparent; }
+
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
+.btn { padding: 8px 20px; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid #d1d5db; background: #fff; transition: all 0.12s; }
+.btn:hover { background: #f9fafb; }
+.btn-primary { background: #4f46e5; color: #fff; border-color: transparent; }
+.btn-primary:hover { background: #4338ca; }
+.btn-answer  { background: #FEF3C7; color: #92400e; border-color: #FCD34D; }
+.btn-answer.revealed { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; }
+.btn-reset   { background: #fff1f2; color: #be123c; border-color: #fda4af; }
+.btn-reset:hover { background: #ffe4e6; }
+
+#error-msg { font-size: 13px; color: #dc2626; margin-top: 7px; display: none; padding: 6px 10px; background: #fef2f2; border-radius: 5px; }
+
+/* ログ */
+.log-entry { font-size: 13px; color: #4b5563; padding: 7px 0; border-bottom: 1px solid #f3f4f6; line-height: 1.5; }
+.log-entry:last-child { border-bottom: none; }
+.log-num { color: #9ca3af; margin-right: 4px; }
+.inline-res { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 600; margin: 0 1px; }
+
+/* メモ */
+.memo-area { width: 100%; min-height: 90px; font-size: 13px; border: 1px solid #d1d5db; border-radius: 7px; padding: 9px; resize: vertical; font-family: inherit; line-height: 1.6; }
+.memo-area:focus { outline: 2px solid #818cf8; border-color: transparent; }
+
+.hint { font-size: 12px; color: #9ca3af; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>⚗️ 錬金術推理ゲーム</h1>
+  <p>入力と出力を観察して、カードの効果を推理しよう</p>
+</div>
+
+<div class="main">
+
+  <!-- 難易度 -->
+  <div class="section">
+    <div class="section-title">難易度</div>
+    <div class="diff-row">
+      <button class="btn-diff btn-normal" id="btn-normal">Normal</button>
+      <button class="btn-diff btn-hard"   id="btn-hard">Hard</button>
+    </div>
+    <div class="diff-note" id="diff-note"></div>
+  </div>
+
+  <!-- 手持ち資源 -->
+  <div class="section">
+    <div class="section-title">手持ち資源</div>
+    <div class="resource-row" id="resources-display"></div>
+  </div>
+
+  <!-- スロット -->
+  <div class="section">
+    <div class="section-title">カードスロット（A〜H）</div>
+    <p class="hint" style="margin-bottom:10px">各スロットにどのカードが入っているかは不明です</p>
+    <div class="card-list" id="card-slots"></div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-answer" id="reveal-btn">答えを見る</button>
+    </div>
+  </div>
+
+  <!-- カード候補リスト -->
+  <div class="section">
+    <div class="section-title">カード候補リスト（全8枚）</div>
+    <div id="card-list-display"></div>
+  </div>
+
+  <!-- 変換実行 -->
+  <div class="section">
+    <div class="section-title">変換を実行する</div>
+    <div class="order-row">
+      <label>順番</label>
+      <input type="text" id="slot-order" placeholder="例: A B C">
+      <span class="hint">スペース区切り</span>
+    </div>
+    <div class="order-row">
+      <label>赤</label><input type="number" id="in-red"    value="0" min="0">
+      <label>青</label><input type="number" id="in-blue"   value="0" min="0">
+      <label>黄</label><input type="number" id="in-yellow" value="0" min="0">
+      <label>金</label><input type="number" id="in-gold"   value="0" min="0">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="exec-btn">変換実行</button>
+      <button class="btn btn-reset"   id="reset-btn">リセット</button>
+    </div>
+    <div id="error-msg"></div>
+  </div>
+
+  <!-- ログ -->
+  <div class="section">
+    <div class="section-title">実行ログ</div>
+    <div id="log-area"><div class="log-entry" style="color:#9ca3af">まだ実行していません</div></div>
+  </div>
+
+  <!-- メモ -->
+  <div class="section">
+    <div class="section-title">推理メモ</div>
+    <textarea class="memo-area" id="memo" placeholder="ここに推理を書き留めてください..."></textarea>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+var CARDS_NORMAL = [
+  { id:1, type:'生成器', name:'赤生成器',   effect:'無条件に赤を1個追加',
+    fn: function(r){ r.red+=1; return r; } },
+  { id:2, type:'増幅器', name:'赤増幅器',   effect:'赤3つごとに赤を1つ追加',
+    fn: function(r){ r.red+=Math.floor(r.red/3); return r; } },
+  { id:3, type:'増幅器', name:'青増幅器',   effect:'青3つごとに青を1つ追加',
+    fn: function(r){ r.blue+=Math.floor(r.blue/3); return r; } },
+  { id:4, type:'変換器', name:'赤青変換器', effect:'赤3つごとに赤2つ青2つに変換',
+    fn: function(r){ var n=Math.floor(r.red/3); r.red-=n; r.blue+=n*2; return r; } },
+  { id:5, type:'変換器', name:'錬金変換器', effect:'赤青黄それぞれ2つごとに金1つに変換',
+    fn: function(r){ var n=Math.min(Math.floor(r.red/2),Math.floor(r.blue/2),Math.floor(r.yellow/2)); r.red-=n*2; r.blue-=n*2; r.yellow-=n*2; r.gold+=n; return r; } },
+  { id:6, type:'変換器', name:'青黄変換器', effect:'青3つごとに青2つ黄2つに変換',
+    fn: function(r){ var n=Math.floor(r.blue/3); r.blue-=n; r.yellow+=n*2; return r; } },
+  { id:7, type:'定数器', name:'均衡定数器', effect:'赤青黄のうち1以下の種類を全て+1',
+    fn: function(r){ if(r.red<=1)r.red+=1; if(r.blue<=1)r.blue+=1; if(r.yellow<=1)r.yellow+=1; return r; } },
+  { id:8, type:'錬金器', name:'黄錬金器',   effect:'黄5つを金1つに変換',
+    fn: function(r){ var n=Math.floor(r.yellow/5); r.yellow-=n*5; r.gold+=n; return r; } },
+];
+
+var CARDS_HARD = [
+  { id:1, type:'生成器', name:'赤生成器',   effect:'無条件に赤を1個追加',
+    fn: function(r){ r.red+=1; return r; } },
+  { id:2, type:'増幅器', name:'赤増幅器',   effect:'赤3つごとに赤を1つ追加',
+    fn: function(r){ r.red+=Math.floor(r.red/3); return r; } },
+  { id:3, type:'増幅器', name:'青増幅器',   effect:'青3つごとに青を1つ追加',
+    fn: function(r){ r.blue+=Math.floor(r.blue/3); return r; } },
+  { id:4, type:'変換器', name:'赤青変換器', effect:'赤3つごとに赤2つ青2つに変換',
+    fn: function(r){ var n=Math.floor(r.red/3); r.red-=n; r.blue+=n*2; return r; } },
+  { id:5, type:'変換器', name:'青黄変換器', effect:'青3つごとに青2つ黄2つに変換',
+    fn: function(r){ var n=Math.floor(r.blue/3); r.blue-=n; r.yellow+=n*2; return r; } },
+  { id:6, type:'変換器', name:'錬金変換器', effect:'赤青黄それぞれ2つごとに金1つに変換',
+    fn: function(r){ var n=Math.min(Math.floor(r.red/2),Math.floor(r.blue/2),Math.floor(r.yellow/2)); r.red-=n*2; r.blue-=n*2; r.yellow-=n*2; r.gold+=n; return r; } },
+  { id:7, type:'増幅器', name:'ペア増幅器', effect:'赤青黄のうち2種だけが同じ数ならそれらを+1（3種同じはNG）',
+    fn: function(r){
+      var allEq=(r.red===r.blue&&r.blue===r.yellow);
+      if(!allEq){
+        if(r.red===r.blue){r.red+=1;r.blue+=1;}
+        else if(r.red===r.yellow){r.red+=1;r.yellow+=1;}
+        else if(r.blue===r.yellow){r.blue+=1;r.yellow+=1;}
+      }
+      return r;
+    } },
+  { id:8, type:'錬金器', name:'黄錬金器',   effect:'黄5つを金1つに変換',
+    fn: function(r){ var n=Math.floor(r.yellow/5); r.yellow-=n*5; r.gold+=n; return r; } },
+];
+
+var SLOTS = ['A','B','C','D','E','F','G','H'];
+var assignment = {};
+var resources  = {};
+var logs       = [];
+var revealed   = false;
+var currentDiff = 'normal';
+
+function currentCards(){ return currentDiff==='hard' ? CARDS_HARD : CARDS_NORMAL; }
+
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+
+function doReset(){
+  var shuffled=shuffle(currentCards());
+  for(var i=0;i<SLOTS.length;i++){ assignment[SLOTS[i]]=shuffled[i]; }
+  resources={red:3,blue:3,yellow:3,gold:0};
+  logs=[];
+  revealed=false;
+  render();
+}
+
+function setDifficulty(diff){
+  currentDiff=diff;
+  document.getElementById('btn-normal').className='btn-diff btn-normal'+(diff==='normal'?' active':'');
+  document.getElementById('btn-hard').className  ='btn-diff btn-hard'  +(diff==='hard'  ?' active':'');
+  document.getElementById('diff-note').textContent=
+    diff==='normal'
+      ? '均衡定数器・黄錬金器など、効果が読みやすいカード構成です'
+      : 'ペア増幅器など条件が複雑なカード構成です。上級者向け';
+  doReset();
+}
+
+function resHtml(r){
+  return '<span class="inline-res res-red">赤×'+r.red+'</span>'
+       + '<span class="inline-res res-blue">青×'+r.blue+'</span>'
+       + '<span class="inline-res res-yellow">黄×'+r.yellow+'</span>'
+       + '<span class="inline-res res-gold">金×'+r.gold+'</span>';
+}
+
+function render(){
+  // 資源
+  document.getElementById('resources-display').innerHTML=
+    '<div class="resource-badge res-red">🔴 赤 × '+resources.red+'</div>'
+  + '<div class="resource-badge res-blue">🔵 青 × '+resources.blue+'</div>'
+  + '<div class="resource-badge res-yellow">🟡 黄 × '+resources.yellow+'</div>'
+  + '<div class="resource-badge res-gold">⭐ 金 × '+resources.gold+'</div>';
+
+  // スロット
+  var slotsHtml='';
+  for(var i=0;i<SLOTS.length;i++){
+    var s=SLOTS[i]; var c=assignment[s];
+    slotsHtml+=revealed
+      ? '<div class="card-slot revealed"><div class="card-label">スロット '+s+'</div><div class="card-type-badge">'+c.type+'</div><div class="card-name">'+c.name+'</div><div class="card-effect">'+c.effect+'</div></div>'
+      : '<div class="card-slot"><div class="card-label">スロット '+s+'</div><div class="card-unknown">？？？</div><div class="card-effect" style="color:#d1d5db">効果不明</div></div>';
+  }
+  document.getElementById('card-slots').innerHTML=slotsHtml;
+
+  // 答えボタン
+  var rb=document.getElementById('reveal-btn');
+  rb.textContent=revealed?'答えを隠す':'答えを見る';
+  rb.className=revealed?'btn btn-answer revealed':'btn btn-answer';
+
+  // カードリスト
+  var cards=currentCards();
+  var listHtml='';
+  for(var j=0;j<cards.length;j++){
+    var card=cards[j];
+    listHtml+='<div class="card-row">'
+      +'<span class="card-id">'+card.id+'</span>'
+      +'<span class="card-type">'+card.type+'</span>'
+      +'<span class="card-cname">'+card.name+'</span>'
+      +'<span class="card-desc">'+card.effect+'</span>'
+      +'</div>';
+  }
+  document.getElementById('card-list-display').innerHTML=listHtml;
+
+  // ログ（古い順）
+  var logArea=document.getElementById('log-area');
+  if(logs.length===0){
+    logArea.innerHTML='<div class="log-entry" style="color:#9ca3af">まだ実行していません</div>';
+  } else {
+    var logHtml='';
+    for(var k=0;k<logs.length;k++){
+      var l=logs[k];
+      logHtml+='<div class="log-entry">'
+        +'<span class="log-num">#'+l.turn+'</span>'
+        +'<span style="color:#6b7280">['+l.slots+']</span> '
+        +'投入: '+resHtml(l.input)+' → '
+        +'<strong>出力: '+resHtml(l.output)+'</strong>'
+        +'</div>';
+    }
+    logArea.innerHTML=logHtml;
+  }
+}
+
+function executeConversion(){
+  var errEl=document.getElementById('error-msg');
+  errEl.style.display='none'; errEl.textContent='';
+
+  var slots=document.getElementById('slot-order').value.trim().toUpperCase().split(/\s+/).filter(function(s){return s.length>0;});
+  for(var i=0;i<slots.length;i++){
+    if(SLOTS.indexOf(slots[i])<0){errEl.textContent='無効なスロット: '+slots[i];errEl.style.display='block';return;}
+  }
+  if(slots.length===0){errEl.textContent='スロットを入力してください';errEl.style.display='block';return;}
+
+  var inR=parseInt(document.getElementById('in-red').value)||0;
+  var inB=parseInt(document.getElementById('in-blue').value)||0;
+  var inY=parseInt(document.getElementById('in-yellow').value)||0;
+  var inG=parseInt(document.getElementById('in-gold').value)||0;
+
+  if(inR>resources.red||inB>resources.blue||inY>resources.yellow||inG>resources.gold){
+    errEl.textContent='手持ち資源が足りません';errEl.style.display='block';return;
+  }
+
+  var cur={red:inR,blue:inB,yellow:inY,gold:inG};
+  for(var j=0;j<slots.length;j++){
+    cur=assignment[slots[j]].fn({red:cur.red,blue:cur.blue,yellow:cur.yellow,gold:cur.gold});
+    if(cur.red<0)cur.red=0; if(cur.blue<0)cur.blue=0;
+    if(cur.yellow<0)cur.yellow=0; if(cur.gold<0)cur.gold=0;
+  }
+
+  resources.red    =resources.red    -inR+cur.red;
+  resources.blue   =resources.blue   -inB+cur.blue;
+  resources.yellow =resources.yellow -inY+cur.yellow;
+  resources.gold   =resources.gold   -inG+cur.gold;
+
+  logs.push({turn:logs.length+1,slots:slots.join('→'),
+    input:{red:inR,blue:inB,yellow:inY,gold:inG},
+    output:{red:cur.red,blue:cur.blue,yellow:cur.yellow,gold:cur.gold}});
+  render();
+}
+
+document.getElementById('btn-normal').onclick=function(){setDifficulty('normal');};
+document.getElementById('btn-hard').onclick  =function(){setDifficulty('hard');};
+document.getElementById('reveal-btn').onclick=function(){revealed=!revealed;render();};
+document.getElementById('exec-btn').onclick  =executeConversion;
+document.getElementById('reset-btn').onclick =doReset;
+
+setDifficulty('normal');
+</script>
+</body>
+</html>
