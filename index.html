@@ -187,8 +187,10 @@ table.logic-table tr:nth-child(even) td.logic-cell:hover { background: #f5eeff; 
       <table class="logic-table" id="logic-table"></table>
     </div>
     <div class="logic-hint">クリックで ○（あり） → ✕（なし） → 空白 と切り替えられます</div>
-    <div class="logic-clear-btn">
+    <div class="logic-clear-btn" style="display:flex;gap:8px;align-items:center;">
+      <button class="btn btn-check" id="logic-copy-btn" style="font-size:12px;padding:5px 14px;">答え合わせに内容をコピー</button>
       <button class="btn" id="logic-clear-btn" style="font-size:12px;padding:5px 14px;">表をリセット</button>
+      <span id="logic-copy-msg" style="font-size:12px;color:#6b7280;"></span>
     </div>
   </div>
 
@@ -493,6 +495,27 @@ document.getElementById('exec-btn').onclick    =executeConversion;
 document.getElementById('check-btn').onclick   =doCheck;
 document.getElementById('reveal-btn').onclick  =doReveal;
 document.getElementById('logic-clear-btn').onclick=function(){ initLogicState(); renderLogicTable(); };
+document.getElementById('logic-copy-btn').onclick=function(){
+  var cards=currentCards();
+  var copied=0;
+  for(var i=0;i<SLOTS.length;i++){
+    var s=SLOTS[i];
+    // このスロット列で○がついているカードを収集
+    var matched=[];
+    for(var j=0;j<cards.length;j++){
+      var cname=cards[j].name;
+      if(logicState[cname]&&logicState[cname][s]===1) matched.push(cname);
+    }
+    // ○が1つだけの場合のみセット
+    if(matched.length===1){
+      var sel=document.getElementById('sel-'+s);
+      if(sel){ sel.value=matched[0]; copied++; }
+    }
+  }
+  var msg=document.getElementById('logic-copy-msg');
+  msg.textContent=copied>0 ? copied+'スロットをコピーしました' : 'コピーできるスロットがありません（○が1つのスロットのみ対象）';
+  setTimeout(function(){ msg.textContent=''; },3000);
+};
 
 setDifficulty('normal');
 </script>
